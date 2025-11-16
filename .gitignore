@@ -1,0 +1,30 @@
+# Build artifacts
+bin/
+obj/
+
+# VS/VS Code
+.vs/
+.vscode/
+*.user
+*.suo
+*.userprefs
+
+# Logs
+*.log
+
+# NuGet
+*.nupkg
+*.snupkg
+.nuget/
+packages/
+
+# Rider
+.idea/
+*.iml
+
+# OS files
+Thumbs.db
+.DS_Store
+
+# Resharper
+_ReSharper.Caches/

@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Realtime Order Tracking</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+
+<body>
+    <header>
+        <h1>Realtime Order Tracking</h1>
+        <div class="header-actions">
+            <div class="connection-status" data-status="disconnected" id="connectionStatus" role="status"
+                aria-live="polite">
+                <span class="status-dot" aria-hidden="true"></span>
+                <span id="connectionStatusText">Connecting…</span>
+            </div>
+            <button type="button" id="clearNotificationsButton" class="ghost-button" disabled>
+                Clear Notifications
+            </button>
+        </div>
+    </header>
+
+    <main>
+        <section class="panel" aria-labelledby="ordersHeading">
+            <div class="panel-header">
+                <h2 id="ordersHeading">Active Orders</h2>
+            </div>
+            <div id="ordersLoading" class="loading-state">Loading orders…</div>
+            <div id="ordersError" class="error-state" hidden>Failed to load orders. Retrying…</div>
+            <div id="ordersGrid" class="orders-grid" hidden></div>
+        </section>
+
+        <section class="panel" aria-labelledby="statsHeading">
+            <h2 id="statsHeading">Order Statistics</h2>
+            <div id="statsGrid" class="stats-grid" aria-live="polite">
+                <div class="stat-card">
+                    <span>Pending</span>
+                    <strong id="statPending">0</strong>
+                </div>
+                <div class="stat-card">
+                    <span>Processing</span>
+                    <strong id="statProcessing">0</strong>
+                </div>
+                <div class="stat-card">
+                    <span>Shipped</span>
+                    <strong id="statShipped">0</strong>
+                </div>
+                <div class="stat-card">
+                    <span>Delivered</span>
+                    <strong id="statDelivered">0</strong>
+                </div>
+            </div>
+        </section>
+
+        <section class="panel" aria-labelledby="activityHeading">
+            <h2 id="activityHeading">Activity Feed</h2>
+            <div id="activityFeed" class="activity-feed" aria-live="polite"></div>
+        </section>
+
+        <section class="panel" aria-labelledby="createHeading">
+            <h2 id="createHeading">Create Order</h2>
+            <form id="createOrderForm" autocomplete="off">
+                <label for="customerName">
+                    Customer Name
+                    <input id="customerName" name="customerName" type="text" placeholder="e.g. Jordan Smith" required>
+                </label>
+                <label for="product">
+                    Product
+                    <input id="product" name="product" type="text" placeholder="e.g. Smart Speaker" required>
+                </label>
+                <button type="submit">Create Order</button>
+            </form>
+            <div id="formFeedback" role="alert" aria-live="assertive"></div>
+        </section>
+    </main>
+
+    <div id="toast-container" aria-live="polite" aria-atomic="true"></div>
+
+    <script type="module" src="app.js"></script>
+</body>
+
+</html>
