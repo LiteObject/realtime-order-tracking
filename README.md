@@ -6,8 +6,10 @@ An educational ASP.NET Core 9.0 Web API that showcases how Server-Sent Events (S
 
 - **SSE-powered live updates** from `/api/orders/stream` with heartbeat keep-alives and graceful disconnect handling.
 - **In-memory order service** with automatic status progression (Pending → Processing → Shipped → Delivered) and manual overrides.
+- **Repository-driven order store** (`IOrderRepository`) with a pluggable in-memory implementation that can later be swapped for a database.
 - **Background seeding worker** that creates demo orders at random intervals to keep the dashboard active.
 - **Vanilla JS dashboard** (located in `wwwroot/index.html`) with animated cards, toast notifications, status badges, and responsive layout.
+- **DTO-based API contract** that keeps transport models stable even if domain internals change.
 - **Comprehensive logging** and XML-documented API surface, surfaced in Swagger UI when running in Development mode.
 
 ## Prerequisites
@@ -33,6 +35,8 @@ An educational ASP.NET Core 9.0 Web API that showcases how Server-Sent Events (S
 Swagger UI is available at `/swagger` when running in `Development` environment.
 
 ## API Surface
+
+All JSON responses from the controller are shaped via `OrderDto` (`Models/Dtos/OrderDto.cs`), keeping the external contract stable even when domain models evolve.
 
 | Method | Route | Description |
 |--------|-------|-------------|
@@ -72,7 +76,8 @@ You will receive Server-Sent Events in the form `data: {json}\n\n` with keep-ali
 
 ## Architecture Overview
 
-- **OrderService (`Services/OrderService.cs`)** stores orders in memory, publishes updates through an event and channel fan-out, and advances orders through the lifecycle with randomized delays. Subscribers obtain `IAsyncEnumerable<Order>` streams that the SSE endpoint consumes.
+- **OrderService (`Services/OrderService.cs`)** orchestrates order lifecycle progression and fan-out notifications while delegating persistence to a repository.
+- **Order repository (`Repositories/*`)** exposes `IOrderRepository` plus an in-memory implementation so the data layer can be swapped without touching higher layers.
 - **SSE Endpoint (`Program.cs`)** configures headers required by the SSE spec, flushes the response stream on every write, emits heartbeat comments, and gracefully tears down when the client disconnects.
 - **Background Seeder (`Services/OrderSeederService.cs`)** uses `BackgroundService` to periodically create 1–2 demo orders, ensuring connected clients see activity without manual input.
 - **Frontend (`wwwroot/`)** is delivered directly by ASP.NET Core static-file middleware. `app.js` uses `EventSource` for realtime updates, while `styles.css` provides a responsive neon-on-dark aesthetic with status-driven color coding.
@@ -90,6 +95,7 @@ If your scenario is push-only from the server, SSE offers the simplest implement
 - All controller actions validate incoming payloads and return RFC-7807 validation responses via `ValidationProblem` when model binding fails.
 - The SSE pipeline catches and logs unexpected exceptions while keeping the connection alive when possible. Each background task wraps delays in cancellation-aware blocks.
 - Logging is emitted via `ILogger` throughout services to trace lifecycle events (`OrderService` and `OrderSeederService`).
+- A global exception middleware (`Middleware/GlobalExceptionHandlingMiddleware.cs`) converts unhandled errors into `problem+json` responses with trace IDs for easier diagnostics.
 
 ## Frontend Behavior
 
